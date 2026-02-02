@@ -1,7 +1,12 @@
 import { useProduct } from "./hooks/useProduct";
 
 const ProductList = ()=>{
-    const products = useProduct();
+    const { products, loading, error } = useProduct();
+
+    if (loading) {
+        return <div>Loading...</div>;}
+    if (error) {
+        return <div>{error}</div>;}
 
     return(
         <div>
