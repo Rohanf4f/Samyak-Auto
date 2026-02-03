@@ -1,27 +1,28 @@
 import { useEffect, useState } from "react";
 import { getProducts } from "../../../api/productApi";
 
-export const useProduct = ()=>{
+export const useProducts = ({ brand, model, year }) => {
+  const [products, setProducts] = useState([]);
 
-    const [products, setProducts] = useState([]);
-    const [loading , setLoading] = useState(true);
-    const [error , setError] = useState(null);
+  useEffect(() => {
+    const fetchProducts = async () => {
+      const data = await getProducts();
 
-    useEffect(() => { 
-        const fetchProducts = async () => {
-            try{
-                const data = await getProducts();
-                setProducts(data);
-            }
-            catch (error){
-                setError("Failed to fetch products");}
-                finally{
-                    setLoading(false);
-                }
-        };
-        fetchProducts();
-    }, []);
+      const filtered = data.filter(p => {
+        if (!brand || !model || !year) return true;
 
+        return (
+          p.compatibleWith.brand === brand &&
+          p.compatibleWith.model === model &&
+          p.compatibleWith.year === Number(year)
+        );
+      });
 
-    return {products, loading, error};
-}
+      setProducts(filtered);
+    };
+
+    fetchProducts();
+  }, [brand, model, year]);
+
+  return { products };
+};
